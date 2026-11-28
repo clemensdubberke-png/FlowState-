@@ -519,6 +519,23 @@ export function migrateKidDefaults() {
   store.setSettings({ kidDefaultsOff: true });
 }
 
+/** one-time: existing "Schuhe aufräumen" kid tasks get the new vacuum step */
+export function migrateShoeStep() {
+  const s = store.settings();
+  if (s.shoeStepAdded) return;
+  const STEP = { e: '🧹', text: 'Schuhablage mit dem Staubsauger sauber machen' };
+  const list = store.all('tasks').filter(t => /schuhe/i.test(t.name) && Array.isArray(t.kid?.steps) && t.kid.steps.some(x => /schuhregal|paarweise/i.test(x.text || '')) && !t.kid.steps.some(x => /staubsauger/i.test(x.text || '')));
+  if (list.length) {
+    store.putMany('tasks', list.map(t => {
+      const steps = [...t.kid.steps];
+      const i = steps.findIndex(x => /paarweise/i.test(x.text || ''));
+      steps.splice(i >= 0 ? i + 1 : steps.length, 0, STEP);
+      return { id: t.id, kid: { ...t.kid, steps } };
+    }));
+  }
+  store.setSettings({ shoeStepAdded: true });
+}
+
 // ---------------- vacation ----------------
 export function startVacation() { store.setSettings({ vacation: { since: Date.now() } }); }
 export function endVacation() {

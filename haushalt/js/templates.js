@@ -40,6 +40,7 @@ const SPUELMASCHINE = { e: '🫧', steps: [
 ] };
 const SCHUHE = { e: '👟', steps: [
   ['👟', 'Schuhe paarweise zusammenstellen'],
+  ['🧹', 'Schuhablage mit dem Staubsauger sauber machen'],
   ['📦', 'Ins Schuhregal stellen'],
 ] };
 const WAESCHE_LEGEN = { e: '🧦', steps: [

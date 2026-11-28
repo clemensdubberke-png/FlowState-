@@ -131,6 +131,7 @@ setInterval(() => { if (!document.hidden) L.monsterScan(); if (!document.hidden 
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { L.monsterScan(); L.finalizeRaces(); render(); devices.registerDevice(); devices.maybePromptUpdate(); } });
 
 L.migrateKidDefaults();
+L.migrateShoeStep();
 voice.migrateKey();
 L.migrateLegacy();
 L.monsterScan();
