@@ -468,6 +468,29 @@ export const LINES = {
     'Was ist das für ein Glanz?! Meine Augen! Ich bin geblendet! Autsch!',
   ],
 
+  // ---- 1.–24. December (mixed into his usual comments, kid-friendly) ----
+  xmas: [
+    'Ho, ho, hoppla! Ich wünsche mir zu Weihnachten nur eins: einen Berg Krümel unterm Sofa!',
+    'Wenn ihr jetzt alles blitzblank putzt, bringt der Weihnachtsmann mir bestimmt keine Geschenke. Danke für nichts!',
+    'Ich sammle Plätzchenkrümel. Daraus bastle ich meinen Adventskranz. Mit Staub-Kerzen!',
+    'Lametta? Pah! Mein Baum ist mit Wollmäusen geschmückt. Viel schöner!',
+    'Das ist meine Weihnachtsmütze. Und nein, die wird nicht gewaschen. Die riecht nach Tradition!',
+    'Hinter jedem Türchen in meinem Adventskalender wohnt ein Fleck. Heute ist es ein Schokofleck!',
+    'Der Weihnachtsmann kommt durch den Schornstein und bringt mir den ganzen Ruß mit. Juhu!',
+    'Schneeflocken sind ja ganz nett. Aber Staubflocken sind die echten Wintersterne!',
+    'Oh du schmutzige, oh du klebrige, krümelreiche Weihnachtszeit!',
+    'Mein Wunschzettel: Matsch, Flecken und keine Putzlappen. Und ein Stückchen Lebkuchen. Für den Boden.',
+  ],
+  // ---- kids: task left undone for a week or more ----
+  kidOld: [
+    'Die liegt schon über eine Woche hier rum! Wunderbar! Die gehört jetzt quasi mir!',
+    'Juhu, eine ganze Woche nicht gemacht! Daraus wird bald ein echter Schmuddel-Schatz!',
+    'So lange liegen geblieben? Klasse! Ich hab da schon ein Zelt aufgebaut!',
+    'Eine ganze Woche! Da wächst bestimmt schon ein Staubmonster-Baby. Es heißt Fluffi!',
+    'Nicht anfassen! Die ist so schön alt, die stelle ich ins Museum!',
+    'Die wartet schon so lange, die hat schon Moos angesetzt. Herrlich!',
+  ],
+
   // ---- anti-cheat: same task ticked off more than 3 times within 5 minutes ----
   cheat: [
     'Moment mal! So oft in fünf Minuten? Hier wird doch geschummelt! Dafür gibt es keine Punkte mehr!',

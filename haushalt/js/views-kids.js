@@ -180,7 +180,9 @@ export function kidsView(kidId) {
         <div class="kid-tasks">${tasks.map(t => {
           const due = rank(t) === 0;
           const done = L.todayCount(t) > 0;
-          return `<button class="kid-task ${due ? 'due' : ''} ${done ? 'done' : ''}" data-kt="${t.id}">
+          const old = !done && oldDays(t);
+          return `<button class="kid-task ${due ? 'due' : ''} ${done ? 'done' : ''} ${old ? 'old' : ''}" data-kt="${t.id}">
+            ${old ? `<span class="kt-old">🔴 Liegt seit ${old} Tagen!</span><span class="kt-oldsay">${monsterSvg('happy', 'kt-oldmon')}<i>„${esc(mascot.line('kidOld'))}“</i></span>` : ''}
             <span class="kt-emo">${esc(t.kid.emoji || guessEmoji(t.name))}</span>
             <b>${esc(t.name)}</b>
             <span class="kt-area">${esc(store.get('areas', t.areaId)?.name || '')}</span>
@@ -215,6 +217,13 @@ function bindKids(root) {
   root.querySelectorAll('[data-exit]').forEach(ex => (ex.onclick = exitGate));
 }
 
+/** days a kid task has been overdue, if it is 7 or more (else 0) */
+function oldDays(t) {
+  if (t.anytime || !L.isDue(t)) return 0;
+  const d = -L.daysUntilDue(t);
+  return d >= 7 ? d : 0;
+}
+
 function kidTaskSheet(id, kid) {
   const t = store.get('tasks', id);
   if (!t) return;
@@ -222,7 +231,8 @@ function kidTaskSheet(id, kid) {
   const checked = new Set();
   const readAll = () => voice.say(taskSpeech(t.name, t.kid.steps), 'narrator');
   const sc = sceneFor(t);
-  const scLine = mascot.line('scene_' + sc);
+  // a task left undone for a week: Schmuddel is delighted about it
+  const scLine = oldDays(t) ? mascot.line('kidOld') : mascot.line('scene_' + sc);
   const draw = () => `<div class="kid-sheet">
       <div class="ks-scene">${sceneSvg(sc, 'scene small')}<div class="bubble">${esc(scLine)}</div></div>
       <div class="ks-head"><span class="kt-emo big">${esc(t.kid.emoji || '⭐')}</span><h3>${esc(t.name)}</h3><button class="icon-btn speak" data-read aria-label="Vorlesen">${icons.speaker}</button></div>

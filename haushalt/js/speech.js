@@ -29,6 +29,7 @@ const TAGS = {
   done_plant: ['[whining] [annoyed]', '[annoyed] [grumpy]', '[sad] [dramatic]'],
   done_toybox: ['[whining] [sad]', '[crying] [dramatic]', '[panicked] [sighs]'],
   done_lamp: ['[shivers] [whining]', '[disgusted] [annoyed]', '[shocked] [screams]'],
+  kidOld: ['[excited] [laughs]', '[excited] [giggles]', '[proudly] [laughs]', '[whispers] [excited]', '[panicked] [proudly]', '[happily] [sighs]'],
   kidCheat: ['[suspicious] [laughs]', '[mischievously] [sighs]', '[suspicious] [giggles]', '[mischievously] [laughs]'],
   kidLead: ['[shocked] [angry]', '[whining] [sad]', '[excited] [sad]', '[panting] [whining]'],
   kidBehind: ['[excited] [laughs]', '[mischievously] [laughs]', '[nervous] [giggles]', '[proudly] [giggles]'],
@@ -57,13 +58,13 @@ const CATEGORY_TAGS = {
   timerStart: '[mischievously]', timerDone: '[mischievously] [laughs]', areaCreated: '[excited] [laughs]',
   taskCreated: '[sarcastic]', taskDeleted: '[laughs]', greetMorning: '[cheerfully] [mischievously]', greetDay: '[cheerfully]',
   greetEvening: '[mischievously]', greetNight: '[whispers]', greetAway: '[mischievously] [laughs]', areaHint: '[cheerfully]',
-  catalogAdd: '[shocked]', cheat: '[suspicious] [laughs]',
+  catalogAdd: '[shocked]', cheat: '[suspicious] [laughs]', xmas: '[mischievously] [laughs]',
   // race-banner lines (Home screen)
   start: '[mischievously] [laughs]', aheadBig: '[proudly] [mischievously]', aheadSmall: '[mischievously] [giggles]',
   tied: '[annoyed] [nervous]', behindSmall: '[angry] [whining]', behindBig: '[crying] [dramatic]',
 };
 // everything Schmuddel can say in kids mode (shared by the voice generator and the audit)
-export const KID_CATEGORIES = ['intro', 'kids', 'kidStep', 'kidTick', 'kidAllSteps', 'kidDone', 'kidCheat', 'kidLead', 'kidBehind', 'kidTied', 'kidAllClear', 'kidJoke', 'tickle', 'tickleMany',
+export const KID_CATEGORIES = ['intro', 'kids', 'kidStep', 'kidTick', 'kidAllSteps', 'kidDone', 'kidCheat', 'kidOld', 'kidLead', 'kidBehind', 'kidTied', 'kidAllClear', 'kidJoke', 'tickle', 'tickleMany',
   ...Object.keys(LINES).filter(k => k.startsWith('scene_') || k.startsWith('done_'))];
 export const ADULT_CATEGORIES = [...Object.keys(CATEGORY_TAGS), ...Object.keys(LINES).filter(k => k.startsWith('dirtyRoom_') || k.startsWith('doneTask_'))];
 const SPOKEN = new Map();

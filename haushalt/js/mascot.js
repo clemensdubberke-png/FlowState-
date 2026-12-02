@@ -1,6 +1,6 @@
 // Schmuddel reacts to what you do: pops up with an animation and a line.
 import * as store from './store.js';
-import { monsterSvg, MONSTER_NAME } from './art.js';
+import { monsterSvg, MONSTER_NAME, isXmas } from './art.js';
 import { LINES } from './lines.js';
 import { esc, speak } from './ui.js';
 import * as L from './logic.js';
@@ -47,8 +47,11 @@ const REACT = {
 /** Schmuddel speaks outside kids mode too, unless switched off on this phone */
 export function adultVoice() { return store.local().adultVoice !== false; }
 
+// in Advent (1.–24.12.) some of his usual comments become Christmas lines
+const XMAS_KINDS = new Set(['done', 'doneHard', 'doneAnytime', 'doneOverdue', 'allDone', 'tickle', 'greetMorning', 'greetDay', 'greetEvening', 'greetNight', 'greetAway', 'kids', 'kidDone', 'kidJoke', 'timerStart', 'timerDone', 'postpone', 'dirty', 'areaCreated', 'taskCreated']);
 const last = {};
 export function line(kind) {
+  if (XMAS_KINDS.has(kind) && isXmas() && Math.random() < 0.3) kind = 'xmas';
   const list = LINES[kind] || LINES.done;
   let i = Math.floor(Math.random() * list.length);
   if (list.length > 1 && i === last[kind]) i = (i + 1) % list.length;

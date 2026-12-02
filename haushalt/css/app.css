@@ -931,3 +931,15 @@ h2.sec:first-child { margin-top: 8px; }
 .dev-row .muted, .dev-row small { color: rgba(255, 255, 255, .8); }
 .foot-clean { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .foot-clean .dot { position: static; width: 14px; height: 14px; border-width: 2px; display: inline-block; border-radius: 50%; border: 2px solid #fff; }
+
+/* ---- Kinder: über eine Woche liegengeblieben ---- */
+.kid-task.old { border-color: #ff3b30; box-shadow: 0 4px 0 #f3b2ad; background: #fff3f2; }
+.kt-old { background: #ff3b30; color: #fff; font-weight: 700; font-size: 13px; border-radius: 12px; padding: 3px 10px; animation: kt-pulse 1.6s ease-in-out infinite; }
+@keyframes kt-pulse { 50% { transform: scale(1.06); } }
+.kt-oldsay { display: flex; align-items: center; gap: 4px; background: #fff; border: 2px dashed #ff3b30; border-radius: 14px; padding: 4px 8px; margin: 2px 0 4px; text-align: left; }
+.kt-oldsay i { font-size: 12px; line-height: 1.25; color: #7a2a24; font-style: normal; }
+.kt-oldmon { width: 34px; height: 34px; flex: 0 0 34px; }
+/* Weihnachtsmütze wackelt ein bisschen mit */
+.mon .m-pom { animation: m-pom 2.4s ease-in-out infinite; transform-origin: 32px 20px; }
+@keyframes m-pom { 50% { transform: translate(-1px, 2px); } }
+@media (prefers-reduced-motion: reduce) { .kt-old, .mon .m-pom { animation: none; } }

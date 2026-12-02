@@ -49,6 +49,21 @@ export function splatSvg(i = 0, cls = 'splat') {
 // Built from named groups so CSS can animate it (breathing, blinking, looking around,
 // dripping, arm moves per mood). moods: taunt | wave | sad | angry | shock | happy
 // opts.tickle → tapping it makes Schmuddel react; opts.say → CSS selector of a bubble to talk into
+/** 1.–24. December: Schmuddel wears a Santa hat (localStorage bb.xmas = '1'/'0' forces it for testing) */
+export function isXmas(d = new Date()) {
+  try { const f = localStorage.getItem('bb.xmas'); if (f === '1') return true; if (f === '0') return false; } catch (e) { /* ignore */ }
+  return d.getMonth() === 11 && d.getDate() <= 24;
+}
+const SANTA_HAT = `<g class="m-hat">
+  <path d="M50 31C52 14 70 3 90 5c12 1 20 10 20 26z" fill="#e0262e"/>
+  <path d="M78 7C62 2 44 6 33 19c10-4 24-4 36 2z" fill="#e0262e"/>
+  <path d="M62 10c10-5 24-5 34 0" stroke="#b81b22" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+  <path d="M88 12c8 4 13 10 15 18" stroke="#ff6b6b" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+  <circle class="m-pom" cx="32" cy="20" r="7" fill="#fff"/><circle cx="30" cy="18" r="2.5" fill="#eef2f6"/>
+  <rect x="45" y="25" width="70" height="13" rx="6.5" fill="#fff"/>
+  <path d="M51 34h58" stroke="#dfe6ec" stroke-width="3" stroke-linecap="round"/>
+</g>`;
+
 export function monsterSvg(mood = 'taunt', cls = 'monster', opts = {}) {
   const body = '#8fb84a', dark = '#6e9234', light = '#b6d877', ink = '#3b2a3e';
   const arm = (d, side) => `<g class="m-arm m-arm-${side}" style="transform-origin:${side === 'l' ? '34px 88px' : '126px 88px'}"><path d="${d}" stroke="${dark}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
@@ -112,6 +127,7 @@ export function monsterSvg(mood = 'taunt', cls = 'monster', opts = {}) {
         <g class="m-brows">${brows}</g>
         <g class="m-mouth" style="transform-origin:80px 100px">${mouth}</g>
         ${extra}
+        ${(opts.hat ?? isXmas()) ? SANTA_HAT : ''}
       </g>
     </g>
   </svg>`;
