@@ -6,6 +6,7 @@ import { go, back } from './router.js';
 import * as mascot from './mascot.js';
 import { taskTopic } from './lines.js';
 import * as devices from './devices.js';
+import * as challenge from './challenge.js';
 import * as voice from './voice.js';
 import { conditionPicker, bindConditionPickers } from './condition.js';
 
@@ -95,12 +96,14 @@ export function homeView() {
   return {
     html: `${appbar('Bereiche', { big: true, actions: s.kidsMode ? `<button class="icon-btn kids-btn" data-kids aria-label="Kindermodus">${icons.kids}<span>Kinder</span></button>` : '' })}
       <main class="content home">
-        ${updBanner}${vac}${areas.length ? raceBanner() : ''}
+        ${updBanner}${vac}${areas.length ? raceBanner() : ''}${areas.length ? challenge.card() : ''}
         ${areas.length ? '' : `<div class="home-empty"><span class="he-ic">👇</span><p><b>Noch ist alles leer.</b><br>Tippe auf das <b>+</b>, um deinen ersten Bereich anzulegen – zum Beispiel die Küche.</p></div>`}
         <div class="tiles">${tiles}<button class="tile add ${areas.length ? '' : 'pulse'}" data-go="/area-new" aria-label="Bereich hinzufügen">${icons.plus}</button></div>
       </main>
       ${bottomNav()}`,
     bind(root) {
+      const cc = root.querySelector('[data-chcard]');
+      if (cc) cc.onclick = () => challenge.showDetails();
       const ub = root.querySelector('[data-update]');
       if (ub) ub.onclick = () => { const d = devices.newerInHousehold(); if (d) devices.installUpdate(d.versionCode, d.version); };
       bindCommon(root);

@@ -13,6 +13,7 @@ import { intensityWidget, bindIntensity, intensityView } from './views-intensity
 import * as mascot from './mascot.js';
 import * as voice from './voice.js';
 import * as devices from './devices.js';
+import * as challenge from './challenge.js';
 
 const routes = [
   [/^\/$/, () => homeView()],
@@ -128,7 +129,7 @@ window.addEventListener('hashchange', () => { document.getElementById('overlay-r
 window.addEventListener('bb:render', () => render(true));
 // refresh dirt levels every minute and when the app comes back to the foreground
 setInterval(() => { if (!document.hidden) L.monsterScan(); if (!document.hidden && !current.view?.static) render(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { L.monsterScan(); L.finalizeRaces(); render(); devices.registerDevice(); devices.maybePromptUpdate(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { L.monsterScan(); L.finalizeRaces(); render(); devices.registerDevice(); devices.maybePromptUpdate(); setTimeout(() => challenge.check(), 1500); } });
 
 L.migrateKidDefaults();
 L.migrateShoeStep();
@@ -142,6 +143,9 @@ devices.registerDevice();
 sync.start();
 // "Wem gehört dieses Handy?" and "Neue Version verfügbar" – after the greeting has settled
 setTimeout(() => { devices.maybeAskOwner(); devices.maybePromptUpdate(); }, 2500);
+// Schmuddel's monthly challenge: offer / result – after the other prompts
+setTimeout(() => challenge.check(), 4500);
+setInterval(() => { if (!document.hidden) challenge.tick(); }, 60000);
 // a newer version may only become known once the sync has delivered the other phones' records
 store.subscribe(() => { if (Date.now() - bootAt > 2500) devices.maybePromptUpdate(); });
 if (store.settings().setupDone && !sessionStorage.getItem('bb.kids')) mascot.greet();

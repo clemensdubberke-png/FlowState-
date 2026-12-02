@@ -2,6 +2,7 @@ import * as store from './store.js';
 import * as L from './logic.js';
 import * as sync from './sync.js';
 import * as devices from './devices.js';
+import * as challenge from './challenge.js';
 import { monsterSvg, MONSTER_NAME } from './art.js';
 import { esc, icons, sheet, toast, confirmSheet, infoSheet, toggle, native } from './ui.js';
 import { go } from './router.js';
@@ -49,6 +50,7 @@ export function settingsView() {
           row('Personen', s.multiPerson ? `${L.persons().length} Personen` : 'Aus', { go: '/settings/persons' }),
           row('Dieses Gerät gehört', me ? `${esc(me.emoji || '')} ${esc(me.name)}` : 'Niemand', { go: '/settings/me' }),
           row('Geräte & Updates', esc(devices.versionLabel()), { go: '/settings/devices' }),
+          row('🏅 Challenge-Punkte', `<b>${challenge.totalPoints()}</b>`),
           row('Synchronisation', esc(sync.syncStatus()), { go: '/settings/sync' }),
         ])}
         ${group('Aufgaben', [

@@ -943,3 +943,21 @@ h2.sec:first-child { margin-top: 8px; }
 .mon .m-pom { animation: m-pom 2.4s ease-in-out infinite; transform-origin: 32px 20px; }
 @keyframes m-pom { 50% { transform: translate(-1px, 2px); } }
 @media (prefers-reduced-motion: reduce) { .kt-old, .mon .m-pom { animation: none; } }
+
+/* ---- Monats-Challenge ---- */
+.ch-sheet { text-align: center; }
+.ch-mon { display: flex; align-items: center; gap: 8px; text-align: left; margin-bottom: 6px; }
+.ch-monster { width: 96px; height: 96px; flex: 0 0 96px; }
+.ch-bubble { background: #fff6e0; border: 2px solid #ffcf7a; border-radius: 16px; padding: 10px 12px; font-size: 15px; line-height: 1.35; position: relative; }
+.ch-box { background: #f2f8fd; border-radius: 16px; padding: 12px; margin: 10px 0; text-align: left; }
+.ch-title { font-weight: 700; font-size: 18px; color: var(--ink); }
+.ch-box p { margin: 6px 0; }
+.ch-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 600; color: #8a5a00; }
+.ch-pts { font-size: 18px; color: #1f8a3a; }
+.ch-sheet.won h3 { color: #1f8a3a; }
+.ch-card { display: flex; align-items: center; gap: 10px; width: 100%; background: linear-gradient(135deg, #ffb340, #ff8a00); color: #fff; border: 0; border-radius: 16px; padding: 10px 14px; margin: 0 0 14px; text-align: left; font: inherit; box-shadow: 0 3px 8px rgba(255, 140, 0, .3); }
+.ch-card-ic { font-size: 28px; }
+.ch-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ch-card-main small { opacity: .95; font-size: 13px; line-height: 1.25; }
+.ch-card-side { display: flex; flex-direction: column; align-items: center; background: rgba(255, 255, 255, .25); border-radius: 12px; padding: 4px 10px; }
+.ch-card-side b { font-size: 20px; line-height: 1; }

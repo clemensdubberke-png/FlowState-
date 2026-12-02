@@ -59,6 +59,7 @@ const CATEGORY_TAGS = {
   taskCreated: '[sarcastic]', taskDeleted: '[laughs]', greetMorning: '[cheerfully] [mischievously]', greetDay: '[cheerfully]',
   greetEvening: '[mischievously]', greetNight: '[whispers]', greetAway: '[mischievously] [laughs]', areaHint: '[cheerfully]',
   catalogAdd: '[shocked]', cheat: '[suspicious] [laughs]', xmas: '[mischievously] [laughs]',
+  chAccept: '[nervous] [laughs]', chDecline: '[mischievously] [laughs]', chFail: '[laughs] [excited]', chWin: '[crying] [dramatic]',
   // race-banner lines (Home screen)
   start: '[mischievously] [laughs]', aheadBig: '[proudly] [mischievously]', aheadSmall: '[mischievously] [giggles]',
   tied: '[annoyed] [nervous]', behindSmall: '[angry] [whining]', behindBig: '[crying] [dramatic]',
@@ -66,10 +67,11 @@ const CATEGORY_TAGS = {
 // everything Schmuddel can say in kids mode (shared by the voice generator and the audit)
 export const KID_CATEGORIES = ['intro', 'kids', 'kidStep', 'kidTick', 'kidAllSteps', 'kidDone', 'kidCheat', 'kidOld', 'kidLead', 'kidBehind', 'kidTied', 'kidAllClear', 'kidJoke', 'tickle', 'tickleMany',
   ...Object.keys(LINES).filter(k => k.startsWith('scene_') || k.startsWith('done_'))];
-export const ADULT_CATEGORIES = [...Object.keys(CATEGORY_TAGS), ...Object.keys(LINES).filter(k => k.startsWith('dirtyRoom_') || k.startsWith('doneTask_'))];
+export const ADULT_CATEGORIES = [...Object.keys(CATEGORY_TAGS), ...Object.keys(LINES).filter(k => k.startsWith('dirtyRoom_') || k.startsWith('doneTask_') || k.startsWith('chOffer_'))];
 const SPOKEN = new Map();
 for (const [k, tag] of Object.entries(CATEGORY_TAGS)) (LINES[k] || []).forEach(text => SPOKEN.set(text, `${tag} ${text}`));
 for (const k of Object.keys(LINES).filter(x => x.startsWith('dirtyRoom_'))) (LINES[k] || []).forEach(text => SPOKEN.set(text, `[excited] [mischievously] ${text}`));
+for (const k of Object.keys(LINES).filter(x => x.startsWith('chOffer_'))) (LINES[k] || []).forEach(text => SPOKEN.set(text, `[mischievously] [excited] ${text}`));
 for (const k of Object.keys(LINES).filter(x => x.startsWith('doneTask_'))) (LINES[k] || []).forEach(text => SPOKEN.set(text, `[annoyed] [dramatic] ${text}`));
 for (const [k, tags] of Object.entries(TAGS)) {
   (LINES[k] || []).forEach((text, i) => {

@@ -268,6 +268,13 @@ export function completeTask(t, personId, { kid = false } = {}) {
     at: Date.now(), points: pts, kid,
   };
   if (cheat) rec.cheat = true;
+  // for the "punctual" challenge: how many days late was it done?
+  if (!t.anytime && !t.once && isDue(t)) rec.late = Math.max(0, -daysUntilDue(t));
+  // "Keine Ekel-Zone" challenge: ticking off a very dirty task during the challenge loses it
+  const ch = store.settings().challenge;
+  if (ch && ch.status === 'active' && ch.id === 'nobad' && Date.now() >= ch.start && Date.now() < ch.end && !t.anytime && !t.once && status(t) === 'bad' && !ch.data?.violated) {
+    store.setSettings({ challenge: { ...ch, data: { ...(ch.data || {}), violated: true, violatedBy: t.name } } });
+  }
   lastComp = store.put('completions', rec);
   const patch = { id: t.id, lastDone: now(), mSince: Date.now(), seasonFrom: seasonStart(t), legacy: false };
   if (t.anytime) patch.anytimeCount = (todayCount(t) || 0) + 1;
