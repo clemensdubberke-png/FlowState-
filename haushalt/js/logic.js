@@ -10,6 +10,8 @@ export const DIFFICULTY = { leicht: { label: 'Leicht', f: 0.8 }, normal: { label
 // his extra points for tasks left undone are capped at this share of the monthly goal
 export const MISS_CAP = 0.5; // (no longer used: overdue tasks give Schmuddel no points)
 export const AUTO_GOAL_SHARE = 0.6;
+// Schmuddel scores 1 point per anytime task and month (spread over the month) from this month on
+export const ANYTIME_FROM = '2027-01';
 
 export function startOfDay(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
 export function monthKey(t = Date.now()) { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
@@ -365,8 +367,41 @@ export function goal(t = Date.now()) { const s = store.settings(); return s.goal
 // Every time a task becomes overdue (the day after its due day) and again after every further
 // full cycle it stays undone, Schmuddel scores the task's effort points (Leicht 1 · Mittel 2 · Schwer 3).
 // Records get deterministic ids, so two synced phones never count the same miss twice.
+// ---------------- kids race: a kid task that turns red (7+ days overdue) gives Schmuddel 1 point ----------------
+export const KID_RED_DAYS = 7;
+/** days a task has been overdue if it counts as "red" in kids mode (7 or more), else 0 */
+export function kidRedDays(t, at = now()) {
+  if (t.anytime || !isDue(t, at)) return 0;
+  const d = -daysUntilDue(t, at);
+  return d >= KID_RED_DAYS ? d : 0;
+}
+/** One point per kid task each time it turns red (a new "episode" starts when it is done again).
+ *  Deterministic ids, so two synced phones never count the same red task twice. */
+export function kidRedScan(at = Date.now()) {
+  const s = store.settings();
+  if (!s.race) return 0;
+  const since = s.kidRedSince || at;
+  if (!s.kidRedSince) store.setSettings({ kidRedSince: since });
+  const known = store.raw('mpoints');
+  const add = [];
+  for (const t of store.all('tasks')) {
+    if (!t.kid?.enabled || !kidRedDays(t, at)) continue;
+    const id = `kr-${t.id}-${Math.round(effLast(t, at) / 60000)}`;
+    if (known[id]) continue;
+    const redAt = startOfDay(dueAt(t, at)) + KID_RED_DAYS * DAY;
+    add.push({ id, kind: 'kidRed', taskId: t.id, areaId: t.areaId, taskName: t.name, at: Math.min(at, Math.max(redAt, since)), points: 1 });
+  }
+  if (add.length) store.putMany('mpoints', add);
+  return add.length;
+}
+export function kidRedPoints(t = Date.now()) {
+  const { start, end } = monthBounds(t);
+  return store.all('mpoints').filter(m => m.kind === 'kidRed' && m.at >= start && m.at < end && m.at <= t).reduce((a, m) => a + (m.points || 1), 0);
+}
+
 export function monsterScan(at = Date.now()) {
-  return 0; // Schmuddel no longer scores for overdue tasks – only his steady pace counts
+  kidRedScan(at);
+  return 0; // adults: Schmuddel no longer scores for overdue tasks – only his steady pace (+ anytime tasks from 2027)
   // eslint-disable-next-line no-unreachable
   const s = store.settings();
   if (!s.race) return 0;
@@ -414,10 +449,13 @@ export function race(t = Date.now()) {
   const base = Math.round(g * f * frac);                                   // steady pace
   // only the steady pace counts (overdue tasks no longer give him points)
   const missedRaw = 0, missCap = 0, missed = 0;
-  const monster = base;
+  // from January 2027: 1 point per anytime task and month, spread evenly over the month
+  const anytimeTotal = monthKey(t) >= ANYTIME_FROM ? store.all('tasks').filter(x => x.anytime).length : 0;
+  const anytimePace = Math.round(anytimeTotal * frac);
+  const monster = base + anytimePace;
   const user = monthCompletions(t).reduce((a, c) => a + (c.points || 0), 0);
   const day = new Date(t).getDate();
-  return { goal: g, base, missed, missCap, missedRaw, monster, user, lead: user - monster, frac, day, monthLabel: new Date(t).toLocaleDateString('de-DE', { month: 'long' }) };
+  return { goal: g, base, missed, missCap, missedRaw, anytimeTotal, anytimePace, monster, user, lead: user - monster, frac, day, monthLabel: new Date(t).toLocaleDateString('de-DE', { month: 'long' }) };
 }
 /** Is a kid task meant for this kid? Explicit choice in the task wins; otherwise the room's kid
  *  (area.kidId) – tasks in a room that belongs to one kid are only shown to that kid. */
@@ -448,9 +486,9 @@ export function kidsRace(t = Date.now()) {
   const g = kidIds.size ? Math.max(5, Math.round(sum * 0.5)) : 0;
   const f = DIFFICULTY[s.difficulty]?.f || 1;
   const base = Math.round(g * f * frac);
-  const missed = 0; // kids race: also only Schmuddel's steady pace
+  const missed = kidRedPoints(t); // kids race: steady pace + 1 point per kid task that turned red this month
   const user = monthCompletions(t).filter(c => kidIds.has(c.taskId)).reduce((a, c) => a + (c.points || 0), 0);
-  const monster = base;
+  const monster = base + missed;
   return { goal: g, base, missed, monster, user, lead: user - monster };
 }
 

@@ -182,7 +182,7 @@ export function kidsView(kidId) {
           const done = L.todayCount(t) > 0;
           const old = !done && oldDays(t);
           return `<button class="kid-task ${due ? 'due' : ''} ${done ? 'done' : ''} ${old ? 'old' : ''}" data-kt="${t.id}">
-            ${old ? `<span class="kt-old">🔴 Liegt seit ${old} Tagen!</span><span class="kt-oldsay">${monsterSvg('happy', 'kt-oldmon')}<i>„${esc(mascot.line('kidOld'))}“</i></span>` : ''}
+            ${old ? `<span class="kt-old">🔴 Liegt seit ${old} Tagen! +1 für Schmuddel</span><span class="kt-oldsay">${monsterSvg('happy', 'kt-oldmon')}<i>„${esc(mascot.line('kidOld'))}“</i></span>` : ''}
             <span class="kt-emo">${esc(t.kid.emoji || guessEmoji(t.name))}</span>
             <b>${esc(t.name)}</b>
             <span class="kt-area">${esc(store.get('areas', t.areaId)?.name || '')}</span>
@@ -219,9 +219,7 @@ function bindKids(root) {
 
 /** days a kid task has been overdue, if it is 7 or more (else 0) */
 function oldDays(t) {
-  if (t.anytime || !L.isDue(t)) return 0;
-  const d = -L.daysUntilDue(t);
-  return d >= 7 ? d : 0;
+  return L.kidRedDays(t);
 }
 
 function kidTaskSheet(id, kid) {
