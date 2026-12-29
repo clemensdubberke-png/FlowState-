@@ -379,7 +379,7 @@ export function kidRedDays(t, at = now()) {
  *  Deterministic ids, so two synced phones never count the same red task twice. */
 export function kidRedScan(at = Date.now()) {
   const s = store.settings();
-  if (!s.race) return 0;
+  if (!s.race || s.vacation) return 0; // everything is frozen during vacation
   const since = s.kidRedSince || at;
   if (!s.kidRedSince) store.setSettings({ kidRedSince: since });
   const known = store.raw('mpoints');
@@ -396,7 +396,18 @@ export function kidRedScan(at = Date.now()) {
 }
 export function kidRedPoints(t = Date.now()) {
   const { start, end } = monthBounds(t);
-  return store.all('mpoints').filter(m => m.kind === 'kidRed' && m.at >= start && m.at < end && m.at <= t).reduce((a, m) => a + (m.points || 1), 0);
+  const vac = vacationPeriods(t);
+  const last = {}; // task → last counted point
+  let sum = 0;
+  store.all('mpoints').filter(m => m.kind === 'kidRed' && m.at <= t && !vac.some(([f, to]) => m.at >= f && m.at < to))
+    .sort((a, b) => a.at - b.at).forEach(m => {
+      // still the same red phase (not done in between, e.g. only shifted by a vacation) → no second point
+      const prev = last[m.taskId];
+      if (prev != null && !store.all('completions').some(c => c.taskId === m.taskId && c.at >= prev && c.at <= m.at)) return;
+      last[m.taskId] = m.at;
+      if (m.at >= start && m.at < end) sum += m.points || 1;
+    });
+  return sum;
 }
 
 export function monsterScan(at = Date.now()) {
@@ -438,12 +449,31 @@ export function monthMissed(t = Date.now()) {
   return store.all('mpoints').filter(m => m.at >= start && m.at < end && m.at <= t);
 }
 
+/** Vacation periods [from, to], overlaps merged; a running vacation is open until `t`. */
+export function vacationPeriods(t = Date.now()) {
+  const s = store.settings();
+  const list = (s.vacations || []).map(v => [v.from, v.to]);
+  if (s.vacation?.since) list.push([s.vacation.since, Math.max(t, s.vacation.since)]);
+  const out = [];
+  list.filter(v => v[1] > v[0]).sort((a, b) => a[0] - b[0]).forEach(v => {
+    const last = out[out.length - 1];
+    if (last && v[0] <= last[1]) last[1] = Math.max(last[1], v[1]); else out.push([...v]);
+  });
+  return out;
+}
+/** Share of the month Schmuddel has been running: elapsed time without vacation / whole month. */
+function paceFrac(start, end, t) {
+  const until = Math.min(t, end);
+  const off = vacationPeriods(t).reduce((a, [f, to]) => a + Math.max(0, Math.min(to, until) - Math.max(f, start)), 0);
+  return Math.min(1, Math.max(0, (until - start - off) / (end - start)));
+}
+
 export function race(t = Date.now()) {
   const s = store.settings();
   const { start: mStart, end } = monthBounds(t);
   // the very first race starts when the household was set up, not on the 1st of the month
   const start = Math.min(end - DAY, Math.max(mStart, s.raceStart || 0));
-  const frac = Math.min(1, Math.max(0, (t - start) / (end - start)));
+  const frac = paceFrac(start, end, t); // vacation time does not count
   const g = goal(t);
   const f = DIFFICULTY[s.difficulty]?.f || 1;
   const base = Math.round(g * f * frac);                                   // steady pace
@@ -480,7 +510,7 @@ export function kidsRace(t = Date.now()) {
   const kidIds = new Set(store.all('tasks').filter(x => x.kid?.enabled).map(x => x.id));
   const { start: mStart, end } = monthBounds(t);
   const start = Math.min(end - DAY, Math.max(mStart, s.raceStart || 0));
-  const frac = Math.min(1, Math.max(0, (t - start) / (end - start)));
+  const frac = paceFrac(start, end, t); // vacation time does not count
   let sum = 0;
   store.all('tasks').filter(x => kidIds.has(x.id) && !x.anytime && !x.once && activeAt(x)).forEach(x => { sum += (30 / intervalDays(x)) * (x.effort || 1); });
   const g = kidIds.size ? Math.max(5, Math.round(sum * 0.5)) : 0;
@@ -582,12 +612,34 @@ export function migrateShoeStep() {
 }
 
 // ---------------- vacation ----------------
+/** one-time: rebuild a vacation that ended before periods were stored. Ending a vacation moved all tasks by
+ *  the same amount, so several tasks with an identical gap between last completion and lastDone reveal it. */
+export function migrateVacations() {
+  const s = store.settings();
+  if (s.vacationsMigrated) return;
+  const lastComp = {};
+  store.all('completions').forEach(c => { lastComp[c.taskId] = Math.max(lastComp[c.taskId] || 0, c.at); });
+  const groups = {};
+  store.all('tasks').forEach(t => {
+    const at = lastComp[t.id];
+    if (!at || !t.lastDone || !t.mSince || t.anytime) return;
+    const shift = t.lastDone - at, from = t.mSince - shift;
+    if (shift < 3600000 || shift > 62 * DAY || at > from + 60000) return;
+    const k = Math.round(t.mSince / 60000) + '|' + Math.round(shift / 60000);
+    (groups[k] = groups[k] || []).push({ from, to: t.mSince });
+  });
+  const found = Object.values(groups).filter(g => g.length >= 2).map(g => g[0]);
+  store.setSettings({ vacationsMigrated: true, ...(found.length ? { vacations: [...(s.vacations || []), ...found] } : {}) });
+}
+
 export function startVacation() { store.setSettings({ vacation: { since: Date.now() } }); }
 export function endVacation() {
   const v = store.settings().vacation;
   if (!v) return;
-  const shift = Date.now() - v.since;
-  store.setSettings({ vacation: null });
+  const to = Date.now();
+  const shift = to - v.since;
+  // remember the period: Schmuddel gets no points for it, also after the vacation
+  store.setSettings({ vacation: null, vacations: [...(store.settings().vacations || []), { from: v.since, to }] });
   store.putMany('tasks', store.all('tasks').filter(t => t.lastDone).map(t => ({ id: t.id, lastDone: t.lastDone + shift, mSince: Date.now() })));
 }
 

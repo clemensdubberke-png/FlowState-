@@ -17,7 +17,7 @@ const INFO = {
   rot: 'Rotation: Sind mehrere Personen für eine Aufgabe zuständig, wechselt die Zuständigkeit nach jedem Erledigen automatisch zur nächsten Person.',
   race: `Jeden Monat tretet ihr gegen ${MONSTER_NAME} an. Ihr sammelt Punkte, indem ihr Aufgaben erledigt (Leicht 1 · Mittel 2 · Schwer 3). ${MONSTER_NAME} bewegt sich langsam, aber stetig: Er sammelt gleichmäßig über den Monat Punkte, bis er am Monatsende sein Ziel erreicht. Für liegengebliebene Aufgaben bekommt er nichts extra. Ab Januar 2027 bekommt er außerdem für jede Jederzeit-Aufgabe 1 Punkt pro Monat, gleichmäßig über den Monat verteilt. Im Kinder-Rennen bekommt er 1 Punkt für jede Kinder-Aufgabe, die rot wird (mehr als 7 Tage überfällig). Wer am Monatsende vorne liegt, gewinnt; bei gleichem Stand ist es unentschieden.`,
   comments: `${MONSTER_NAME} kommentiert euren Fortschritt mit frechen Sprüchen.`,
-  vacation: 'Im Urlaubsmodus wird nichts schmutziger: Alle Zustände werden eingefroren. Beim Beenden werden alle Aufgaben um die Urlaubsdauer verschoben.',
+  vacation: 'Im Urlaubsmodus wird nichts schmutziger: Alle Zustände werden eingefroren und Schmuddel bekommt keine Punkte. Beim Beenden werden alle Aufgaben um die Urlaubsdauer verschoben.',
   kids: 'Der Kindermodus zeigt Kindern ihre Aufgaben mit großen Bildern, einzelnen Schritten zum Abhaken und Vorlesefunktion. Jede erledigte Aufgabe zählt im Rennen gegen Schmuddel – Schmuddel turnt dabei in kleinen Szenen herum.',
 };
 

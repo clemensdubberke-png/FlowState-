@@ -133,6 +133,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { L.
 
 L.migrateKidDefaults();
 L.migrateShoeStep();
+L.migrateVacations();
 voice.migrateKey();
 L.migrateLegacy();
 L.monsterScan();
