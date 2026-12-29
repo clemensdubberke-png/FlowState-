@@ -21,10 +21,17 @@ const compsIn = (from, to) => store.all('completions').filter(c => c.at >= from 
 
 // ----- state of the household at a past moment X (rebuilt from the completion history) -----
 function lastDoneAt(t, X) {
+  // time spent on vacation after `from` does not make anything dirtier
+  const off = (from, periods) => periods.reduce((a, [f, to]) => a + Math.max(0, Math.min(to, X) - Math.max(f, from)), 0);
+  // the task itself knows best (includes vacation shifts and conditions set by hand)
+  if (t.lastDone && t.lastDone <= X) {
+    const since = store.settings().vacation?.since; // running vacation: not shifted yet
+    return t.lastDone + (since ? off(t.lastDone, [[since, Math.max(since, X)]]) : 0);
+  }
+  // done again after X → look it up in the history
   let best = 0;
   for (const c of store.all('completions')) if (c.taskId === t.id && c.at <= X && c.at > best) best = c.at;
-  if (best) return best;
-  if (t.lastDone && t.lastDone <= X) return t.lastDone;
+  if (best) return best + off(best, L.vacationPeriods(X));
   return X; // unknown – benefit of the doubt: treat as freshly done
 }
 const asAt = (t, X) => ({ ...t, lastDone: lastDoneAt(t, X) });
